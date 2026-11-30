@@ -4,7 +4,8 @@ from pydantic.dataclasses import dataclass
 import datetime
 import helperfunctions as h
 
-h = h.HelperFunctions # Set alias for helper functions
+h = h.HelperFunctions
+# Set alias for helper functions
 
 class Priority(str, Enum):
     high = "high"
@@ -17,20 +18,22 @@ class Maintenance(BaseModel):
     description: str = ""
     type: str = ""
     date: str
-    downtime: int = 0
+    downtime: float = 0
     priority: Priority = Priority.low
     cost: float  = 0.0
 
 
     def create(Maintenance):
+
         maintenanceTask = Maintenance(
             maintenanceId = h.findNextID("maintenance.json"), #Automatically increment off last ID
-            description = h.validateinput("str", input("Enter description of maintenance : ")),
-            date = str(datetime.datetime.strptime(h.validateinput("str", input("Enter date of maintenance YYYY,MM,DD: ")), "%Y,%m,%d").date()),
-            downtime = h.validateinput("float", input("Enter downtime in hours: ")),
-            priority = Priority(h.validateinput("str", input("Priority: "))),
-            cost = h.validateinput("float", input("Enter the cost of the Maintenance: "))
+            description = h.reinput("str", "Enter description of maintenance : "),
+            date =  h.reinput("date", "Enter date YYYY-MM-DD: "),
+            downtime = h.reinput("float", "Enter downtime in hours: "),
+            priority = Priority(h.reinput("str", "Enter priority (high, medium, low): ", check=Priority)),
+            cost = h.reinput("float", "Enter the cost of the Maintenance: ")
         )
+
         maintenanceData = maintenanceTask.model_dump()
         downtime = maintenanceData["downtime"]
         if downtime > 1 and downtime < 3 :
@@ -44,10 +47,12 @@ class Maintenance(BaseModel):
         return maintenanceData
 
 
+
+
     def automaticMaintenance(Maintenance):
         machineData = h.readFile("machines.json")
         dayInSeconds = (24*60) *60 #24 hours in seconds
-        todaysDate = datetime.datetime(2026, 11, 25, 9, 58, 32) #25th november 2026 09 hours 58 minutes 32 zeconds
+        todaysDate = datetime.datetime.now() #Get os date and time  
 
 
         for i in machineData:
@@ -65,38 +70,49 @@ class Maintenance(BaseModel):
 
 
     def modifyTask():
-        taskID = h.validateinput("int", input("Enter the maintenance ID of the task you want to modify: "))
+        taskID = h.reinput("int", "Enter the maintenance ID of the task you want to modify: ")
         maintenanceData = h.readFile("maintenance.json")
+
+
         for i in maintenanceData:
             if i["maintenanceId"] == taskID:
-                [description] = h.validateinput("str", input("Enter new description (leave blank to keep current): ")) or i["description"]
-                [date] = h.validateinput("str", input("Enter new date (YYYY-MM-DD) (leave blank to keep current): ")) or i["date"]
-                [downtime] = h.validateinput("float", input("Enter new downtime in hours (leave blank to keep current): ")) or i["downtime"]
-                [priority] = h.validateinput("str", input("Enter new priority (high, medium, low) (leave blank to keep current): ")) or i["priority"]
-                [cost] = h.validateinput("float", input("Enter new cost (leave blank to keep current): ")) or i["cost"]
+
+                [description] = h.reinput("str", "Enter new description (leave blank to keep current): ") 
+                [date] =  h.reinput("date", "Enter date YYYY-MM-DD: ", default=i["date"])
+                [downtime] = h.reinput("float", "Enter new downtime in hours (leave blank to keep current): ") 
+                [priority] = h.reinput("str", "Enter new priority (high, medium, low) (leave blank to keep current): ", check="Priority") 
+                [cost] = h.reinput("float", "Enter new cost (leave blank to keep current): ")
+
                 i["description"] = description
                 i["date"] = date
                 i["downtime"] = downtime
                 i["priority"] = priority        
                 i["cost"] = cost
-                h.writeToFile(maintenanceData, "maintenance.json", Isjson="no")
+
+                h.writeToFile(maintenanceData, "maintenance.json", Isjson="yes")
                 print(f"Task with ID {taskID} has been modified.")
                 pass
 
     def deleteTask():
-        taskID = h.validateinput("int", input("Enter the maintenance ID of the task you want to delete: "))
+        taskID = h.reinput("int", "Enter the maintenance ID of the task you want to delete: ")
         maintenanceData = h.readFile("maintenance.json")
+
         for i in maintenanceData:
             if i["maintenanceId"] == taskID:
+
                 maintenanceData.remove(i)
                 h.writeToFile(maintenanceData, "maintenance.json", Isjson="no") #calls helper function to write data to file
                 print(f"Task with ID {taskID} has been deleted.")
+                h.resetIdCount()
                 return
+            
         print(f"No task found with ID {taskID}.")
+        
 
     def displaytask():
-        taskID = h.validateinput("int", input("Enter the maintenance ID of the task you want to display: "))
+        taskID = h.reinput("int", "Enter the maintenance ID of the task you want to display: ")
         maintenanceData = h.readFile("maintenance.json")
+
         for i in maintenanceData:
             if i["maintenanceId"] == taskID:
                 print(i["maintenanceId"])
@@ -106,11 +122,15 @@ class Maintenance(BaseModel):
                 print(i["priority"])
                 print(i["cost"])
 
+
+
 #--------------------#
 
+
+
 def main():
-    while True:
-        Maintenance.automaticMaintenance(Maintenance)
+    Maintenance.automaticMaintenance(Maintenance)
+    while True: #Todo: add menu to select between creating, modifying, deleting, or displaying maintenance tasks
         h.writeToFile(Maintenance.create(Maintenance), "maintenance.json")
         Maintenance.displaytask()
 
