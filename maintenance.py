@@ -13,6 +13,7 @@ class Priority(str, Enum):
     low = "low"
 
 
+
 class Maintenance(BaseModel):
     maintenance_id: int = 0 
     description: str = ""
@@ -61,7 +62,7 @@ class Maintenance(BaseModel):
                     maintenance_id = h.find_next_id("maintenance.json"),
                     description = f"Automatic, {i["maintenanceAlerts"]}",
                     date = str(todays_date.date()),
-                    downtime = 1, #todo: Add rule based method to determine downtime
+                    downtime = h.auto_downtime(i) , #todo: Add rule based method to determine downtime
                     priority = Priority.medium,
                     cost = 10, #todo: add rule based method to determine cost
                 )# add auto type determining

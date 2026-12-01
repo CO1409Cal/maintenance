@@ -76,11 +76,20 @@ class HelperFunctions:
             #Completes JSON syntax with a closing bracket
 
 
+        #------------------------------------------------------------#
+        #Auto tasks
+        downtimeRules = { #Keyword found in the alert : hours of downtime. Dictionary order matters as the first match wins
+        "power supply": 4,
+        "oil": 2,
+        "vibration": 2,
+        "scheduled": 2,
+        "coolant": 1
+        }
 
         #------------------------------------------------------------#            
-    #Misc
+        #Misc
+         #------------------------------------------------------------#
 
-        #------------------------------------------------------------#
 
     @staticmethod
     def find_next_id(filename):
