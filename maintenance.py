@@ -7,6 +7,7 @@ import helperfunctions as h
 h = h.HelperFunctions
 # Set alias for helper functions
 
+
 class Priority(str, Enum):
     high = "high"
     medium = "medium"
@@ -34,17 +35,7 @@ class Maintenance(BaseModel):
             priority = Priority(h.reinput("str", "Enter priority (high, medium, low): ", check=Priority)),
             cost = h.reinput("float", "Enter the cost of the Maintenance: ")
         )
-
-        maintenance_data = maintenance_task.model_dump()
-        downtime = maintenance_data["downtime"]
-        if downtime > 1 and downtime < 3 :
-            maintenance_data["type"] = "Routine"
-        elif maintenance_data["priority"] == "high" :
-            maintenance_data["type"] = "Urgent"
-        else:
-            maintenance_data["type"] = "Preventative"
-        print("Maintenance Task create_taskd: ")
-
+        maintenance_data = h.auto_type(maintenance_task)
         return maintenance_data
 
 
@@ -62,12 +53,15 @@ class Maintenance(BaseModel):
                     maintenance_id = h.find_next_id("maintenance.json"),
                     description = f"Automatic, {i["maintenanceAlerts"]}",
                     date = str(todays_date.date()),
-                    downtime = h.auto_downtime(i) , #todo: Add rule based method to determine downtime
+                    downtime = h.auto_downtime(i) , 
                     priority = Priority.medium,
-                    cost = 10, #todo: add rule based method to determine cost
-                )# add auto type determining
-                if not h.check_for_duplicates(maintenance_task.model_dump()):
-                    h.write_to_file(maintenance_task.model_dump(), "maintenance.json")
+                    
+                )
+                cost = h.auto_cost(i, maintenance_task.downtime)
+                maintenance_task.cost = cost
+                maintenance_task = h.auto_type(maintenance_task)
+                if not h.check_for_duplicates(maintenance_task):
+                    h.write_to_file(maintenance_task, "maintenance.json")
 
 
     def modify_task():

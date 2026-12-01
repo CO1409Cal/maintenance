@@ -76,16 +76,73 @@ class HelperFunctions:
             #Completes JSON syntax with a closing bracket
 
 
-        #------------------------------------------------------------#
-        #Auto tasks
-        downtimeRules = { #Keyword found in the alert : hours of downtime. Dictionary order matters as the first match wins
-        "power supply": 4,
-        "oil": 2,
-        "vibration": 2,
-        "scheduled": 2,
-        "coolant": 1
-        }
+    #------------------------------------------------------------#
+    #Auto tasks
+    global downtimeRules
+    global costRules
 
+    downtimeRules = { #Keyword found in the alert : hours of downtime. Dictionary order matters as the first match wins
+    "power supply": 4,
+    "oil": 2,
+    "vibration": 2,
+    "scheduled": 2,
+    "coolant": 1
+    }
+
+    costRules = { #Keyword found in the alert : estimated parts cost in pounds
+    "power supply": 150,
+    "oil": 40,
+    "vibration": 60,
+    "scheduled": 20,
+    "coolant": 15
+    }
+
+
+    @staticmethod
+    def auto_downtime(machine):
+        alert = machine["maintenanceAlerts"].lower()
+        downtime = 1
+
+
+        for key, hours in downtimeRules.items():
+            if key in alert:
+                downtime = hours
+                break
+
+        if not machine["online"]:
+            downtime += 1 # An offline machine needs extra time to be brought online
+
+        return HelperFunctions.validate_input("float", downtime)
+    
+    @staticmethod
+    def auto_cost(machine, downtime):
+        alert = machine["maintenanceAlerts"].lower()
+        cost = 10
+        labour_cost = downtime * 45
+
+        for key, part_price in costRules.items():
+            if key in alert:
+                parts = part_price
+                
+                
+        cost = parts + labour_cost
+        cost = round(cost,2)
+        return HelperFunctions.validate_input("float", cost)
+
+    @staticmethod
+    def auto_type(machine):
+
+        machinetask = machine.model_dump()
+        downtime = machinetask["downtime"]
+        if downtime > 1 and downtime < 3 :
+            machinetask["type"] = "Routine"
+        elif machinetask["priority"] == "high" :
+            machinetask["type"] = "Urgent"
+        else:
+            machinetask["type"] = "Preventative"
+
+        return machinetask
+            
         #------------------------------------------------------------#            
         #Misc
          #------------------------------------------------------------#
