@@ -8,8 +8,8 @@ class HelperFunctions:
     #Helper functions
     #------------------------------------------------------------#
     #Files
-    global nextid
-    nextid = 0 
+    global next_id
+    next_id = 0 
 
     @staticmethod #Static methods don't inherit any data from the class, meaning they can be used by other functions in the same class without needing self.
     def initialise_json(filename): #Creates an empty JSON file if one doesn't exist
@@ -85,7 +85,7 @@ class HelperFunctions:
     @staticmethod
     def find_next_id(filename):
         machines = HelperFunctions.read_file(filename) 
-        global nextid #calls variable into scope
+        global next_id #calls variable into scope
 
         if filename == "machines.json": # Different files need different parsing
             for machine in machines: 
@@ -94,30 +94,30 @@ class HelperFunctions:
                 for log in machine["maintenanceLog"].values(): 
                     # For every log in a machine, get their values.
 
-                    if log["id"] > nextid: # If the log Id is bigger
-                        nextid = log["id"] #Set next id to the same
+                    if log["id"] > next_id: # If the log Id is bigger
+                        next_id = log["id"] #Set next id to the same
                         
-        elif filename == "maintenance.json" and nextid == 0:
+        elif filename == "maintenance.json" and next_id == 0:
             try:
                 for task in machines:
-                    if task["maintenanceId"] > nextid:
-                        nextid = task["maintenanceId"]
+                    if task["maintenanceId"] > next_id:
+                        next_id = task["maintenanceId"]
             except TypeError:
-                nextid += 1
-                return nextid 
-        elif nextid == 0:
+                next_id += 1
+                return next_id 
+        elif next_id == 0:
             print("Invalid filename provided. Please use 'machines.json' or 'maintenance.json'.")
             return None
         else:
-            nextid += 1
-            return nextid
-        nextid += 1 #todo: Implement binary search
-        return nextid
+            next_id += 1
+            return next_id
+        next_id += 1 #todo: Implement binary search
+        return next_id
 
     @staticmethod
     def reset_id_count(): #If a file is deleted the count for the next id needs to restart
-        global nextid
-        nextid = 0
+        global next_id
+        next_id = 0
 
 
     def reinput(data_type,data_input, default=None, check=None):  #Re-prompts until input is valid

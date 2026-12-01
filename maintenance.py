@@ -14,7 +14,7 @@ class Priority(str, Enum):
 
 
 class Maintenance(BaseModel):
-    maintenanceId: int = 0 
+    maintenance_id: int = 0 
     description: str = ""
     type: str = ""
     date: str
@@ -25,8 +25,8 @@ class Maintenance(BaseModel):
 
     def create_task(Maintenance):
 
-        maintenanceTask = Maintenance(
-            maintenanceId = h.find_next_id("maintenance.json"), #Automatically increment off last ID
+        maintenance_task = Maintenance(
+            maintenance_id = h.find_next_id("maintenance.json"), #Automatically increment off last ID
             description = h.reinput("str", "Enter description of maintenance : "),
             date =  h.reinput("date", "Enter date YYYY-MM-DD: "),
             downtime = h.reinput("float", "Enter downtime in hours: "),
@@ -34,48 +34,48 @@ class Maintenance(BaseModel):
             cost = h.reinput("float", "Enter the cost of the Maintenance: ")
         )
 
-        maintenanceData = maintenanceTask.model_dump()
-        downtime = maintenanceData["downtime"]
+        maintenance_data = maintenance_task.model_dump()
+        downtime = maintenance_data["downtime"]
         if downtime > 1 and downtime < 3 :
-            maintenanceData["type"] = "Routine"
-        elif maintenanceData["priority"] == "high" :
-            maintenanceData["type"] = "Urgent"
+            maintenance_data["type"] = "Routine"
+        elif maintenance_data["priority"] == "high" :
+            maintenance_data["type"] = "Urgent"
         else:
-            maintenanceData["type"] = "Preventative"
+            maintenance_data["type"] = "Preventative"
         print("Maintenance Task create_taskd: ")
 
-        return maintenanceData
+        return maintenance_data
 
 
 
 
     def automatic_maintenance(Maintenance):
-        machineData = h.read_file("machines.json")
-        dayInSeconds = (24*60) *60 #24 hours in seconds
-        todaysDate = datetime.datetime.now() #Get os date and time  
+        machine_data = h.read_file("machines.json")
+        day_in_seconds = (24*60) *60 #24 hours in seconds
+        todays_date = datetime.datetime.now() #Get os date and time  
 
 
-        for i in machineData:
-            if i["uptime"] >= dayInSeconds or i["maintenanceAlerts"] != "":
-                maintenanceTask = Maintenance(
-                    maintenanceId = h.find_next_id("maintenance.json"),
+        for i in machine_data:
+            if i["uptime"] >= day_in_seconds or i["maintenanceAlerts"] != "":
+                maintenance_task = Maintenance(
+                    maintenance_id = h.find_next_id("maintenance.json"),
                     description = f"Automatic, {i["maintenanceAlerts"]}",
-                    date = str(todaysDate.date()),
+                    date = str(todays_date.date()),
                     downtime = 1, #todo: Add rule based method to determine downtime
                     priority = Priority.medium,
                     cost = 10, #todo: add rule based method to determine cost
                 )# add auto type determining
-                if not h.check_for_duplicates(maintenanceTask.model_dump()):
-                    h.write_to_file(maintenanceTask.model_dump(), "maintenance.json")
+                if not h.check_for_duplicates(maintenance_task.model_dump()):
+                    h.write_to_file(maintenance_task.model_dump(), "maintenance.json")
 
 
     def modify_task():
-        taskID = h.reinput("int", "Enter the maintenance ID of the task you want to modify: ")
-        maintenanceData = h.read_file("maintenance.json")
+        task_id = h.reinput("int", "Enter the maintenance ID of the task you want to modify: ")
+        maintenance_data = h.read_file("maintenance.json")
 
 
-        for i in maintenanceData:
-            if i["maintenanceId"] == taskID:
+        for i in maintenance_data:
+            if i["maintenance_id"] == task_id:
 
                 [description] = h.reinput("str", "Enter new description (leave blank to keep current): ") 
                 [date] =  h.reinput("date", "Enter date YYYY-MM-DD: ", default=i["date"])
@@ -89,33 +89,33 @@ class Maintenance(BaseModel):
                 i["priority"] = priority        
                 i["cost"] = cost
 
-                h.write_to_file(maintenanceData, "maintenance.json", Isjson="yes")
-                print(f"Task with ID {taskID} has been modified.")
+                h.write_to_file(maintenance_data, "maintenance.json", Isjson="yes")
+                print(f"Task with ID {task_id} has been modified.")
                 pass
 
     def delete_task():
-        taskID = h.reinput("int", "Enter the maintenance ID of the task you want to delete: ")
-        maintenanceData = h.read_file("maintenance.json")
+        task_id = h.reinput("int", "Enter the maintenance ID of the task you want to delete: ")
+        maintenance_data = h.read_file("maintenance.json")
 
-        for i in maintenanceData:
-            if i["maintenanceId"] == taskID:
+        for i in maintenance_data:
+            if i["maintenance_id"] == task_id:
 
-                maintenanceData.remove(i)
-                h.write_to_file(maintenanceData, "maintenance.json", Isjson="no") #calls helper function to write data to file
-                print(f"Task with ID {taskID} has been deleted.")
+                maintenance_data.remove(i)
+                h.write_to_file(maintenance_data, "maintenance.json", Isjson="no") #calls helper function to write data to file
+                print(f"Task with ID {task_id} has been deleted.")
                 h.resetIdCount()
                 return
             
-        print(f"No task found with ID {taskID}.")
+        print(f"No task found with ID {task_id}.")
         
 
     def display_task():
-        taskID = h.reinput("int", "Enter the maintenance ID of the task you want to display: ")
-        maintenanceData = h.read_file("maintenance.json")
+        task_id = h.reinput("int", "Enter the maintenance ID of the task you want to display: ")
+        maintenance_data = h.read_file("maintenance.json")
 
-        for i in maintenanceData:
-            if i["maintenanceId"] == taskID:
-                print(i["maintenanceId"])
+        for i in maintenance_data:
+            if i["maintenance_id"] == task_id:
+                print(i["maintenance_id"])
                 print(i["description"])
                 print(i["date"])
                 print(i["downtime"])
