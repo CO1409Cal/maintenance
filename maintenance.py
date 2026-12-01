@@ -63,7 +63,7 @@ class Maintenance(BaseModel):
                 if not h.check_for_duplicates(maintenance_task):
                     h.write_to_file(maintenance_task, "maintenance.json")
 
-
+    
     def modify_task():
         task_id = h.reinput("int", "Enter the maintenance ID of the task you want to modify: ")
         maintenance_data = h.read_file("maintenance.json")
@@ -72,11 +72,11 @@ class Maintenance(BaseModel):
         for i in maintenance_data:
             if i["maintenance_id"] == task_id:
 
-                [description] = h.reinput("str", "Enter new description (leave blank to keep current): ") 
-                [date] =  h.reinput("date", "Enter date YYYY-MM-DD: ", default=i["date"])
-                [downtime] = h.reinput("float", "Enter new downtime in hours (leave blank to keep current): ") 
-                [priority] = h.reinput("str", "Enter new priority (high, medium, low) (leave blank to keep current): ", check="Priority") 
-                [cost] = h.reinput("float", "Enter new cost (leave blank to keep current): ")
+                description = h.reinput("str", "Enter new description (leave blank to keep current): ") 
+                date =  h.reinput("date", "Enter date YYYY-MM-DD: ", default=i["date"])
+                downtime = h.reinput("float", "Enter new downtime in hours (leave blank to keep current): ") 
+                priority = h.reinput("str", "Enter new priority (high, medium, low) (leave blank to keep current): ", check="Priority") 
+                cost = h.reinput("float", "Enter new cost (leave blank to keep current): ")
 
                 i["description"] = description
                 i["date"] = date
@@ -84,7 +84,7 @@ class Maintenance(BaseModel):
                 i["priority"] = priority        
                 i["cost"] = cost
 
-                h.write_to_file(maintenance_data, "maintenance.json", Isjson="yes")
+                h.write_to_file(maintenance_data, "maintenance.json", is_json="yes")
                 print(f"Task with ID {task_id} has been modified.")
                 pass
 
@@ -96,9 +96,9 @@ class Maintenance(BaseModel):
             if i["maintenance_id"] == task_id:
 
                 maintenance_data.remove(i)
-                h.write_to_file(maintenance_data, "maintenance.json", Isjson="no") #calls helper function to write data to file
+                h.write_to_file(maintenance_data, "maintenance.json", is_json="no") #calls helper function to write data to file
                 print(f"Task with ID {task_id} has been deleted.")
-                h.resetIdCount()
+                h.reset_id_count()
                 return
             
         print(f"No task found with ID {task_id}.")

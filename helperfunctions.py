@@ -166,8 +166,8 @@ class HelperFunctions:
         elif filename == "maintenance.json" and next_id == 0:
             try:
                 for task in machines:
-                    if task["maintenanceId"] > next_id:
-                        next_id = task["maintenanceId"]
+                    if task["maintenance_id"] > next_id:
+                        next_id = task["maintenance_id"]
             except TypeError:
                 next_id += 1
                 return next_id 
@@ -230,7 +230,7 @@ class HelperFunctions:
                     print("Invalid date. Please use YYYY-MM-DD.")
                     return None
             case _:
-                print("Invalid type specified. Please use 'int', 'float', 'str', or 'dict'.")
+                print("Invalid type specified. Please use 'int', 'float', 'str', 'date' or 'dict'.")
                 return None
 
 
@@ -244,17 +244,17 @@ class HelperFunctions:
             comparisonObject = newObject 
             #else it stays the same as it was already a dict
 
-        comparisonObject.pop("maintenanceId", None)
-         #We don't want to compare the maintenanceId as it is unique and will always be different for each task.
+        comparisonObject.pop("mainentance_id", None)
+         #We don't want to compare the mainentance_id as it is unique and will always be different for each task.
         #If a task is the same but created on a different day, it won't be considered a duplicate. This stops the same task being created multiple times on the same day but
         #Still allows for reminders or reoccurring tasks to be created on different days without being considered duplicates.
 
-        seenLog = "seenLog.json"
-        if os.path.exists(seenLog):
-            with open(seenLog,"r") as s:
+        seen_log = "seen_log.json"
+        if os.path.exists(seen_log):
+            with open(seen_log,"r") as s:
                 seen = set((json.load(s)))
         else:
-            HelperFunctions.initialise_json(seenLog)
+            HelperFunctions.initialise_json(seen_log)
             seen = set() 
             #Sets have a unique membership lookup time complexity of O(1), as they use a hash table to compare hashes of elements.
             #This makes them efficient to check for duplicates, as we can quickly determine if an element is already in the set or not.
@@ -267,5 +267,5 @@ class HelperFunctions:
             seen.add(key) 
             #Allows the task to be added while recording the task in the set for later comparison
 
-        with open(seenLog, "w") as file:
+        with open(seen_log, "w") as file:
             json.dump(list(seen), file, indent=4)
