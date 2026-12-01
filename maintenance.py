@@ -23,10 +23,10 @@ class Maintenance(BaseModel):
     cost: float  = 0.0
 
 
-    def create(Maintenance):
+    def create_task(Maintenance):
 
         maintenanceTask = Maintenance(
-            maintenanceId = h.findNextID("maintenance.json"), #Automatically increment off last ID
+            maintenanceId = h.find_next_id("maintenance.json"), #Automatically increment off last ID
             description = h.reinput("str", "Enter description of maintenance : "),
             date =  h.reinput("date", "Enter date YYYY-MM-DD: "),
             downtime = h.reinput("float", "Enter downtime in hours: "),
@@ -42,15 +42,15 @@ class Maintenance(BaseModel):
             maintenanceData["type"] = "Urgent"
         else:
             maintenanceData["type"] = "Preventative"
-        print("Maintenance Task Created: ")
+        print("Maintenance Task create_taskd: ")
 
         return maintenanceData
 
 
 
 
-    def automaticMaintenance(Maintenance):
-        machineData = h.readFile("machines.json")
+    def automatic_maintenance(Maintenance):
+        machineData = h.read_file("machines.json")
         dayInSeconds = (24*60) *60 #24 hours in seconds
         todaysDate = datetime.datetime.now() #Get os date and time  
 
@@ -58,20 +58,20 @@ class Maintenance(BaseModel):
         for i in machineData:
             if i["uptime"] >= dayInSeconds or i["maintenanceAlerts"] != "":
                 maintenanceTask = Maintenance(
-                    maintenanceId = h.findNextID("maintenance.json"),
+                    maintenanceId = h.find_next_id("maintenance.json"),
                     description = f"Automatic, {i["maintenanceAlerts"]}",
                     date = str(todaysDate.date()),
                     downtime = 1, #todo: Add rule based method to determine downtime
                     priority = Priority.medium,
                     cost = 10, #todo: add rule based method to determine cost
                 )# add auto type determining
-                if not h.checkForDuplicates(maintenanceTask.model_dump()):
-                    h.writeToFile(maintenanceTask.model_dump(), "maintenance.json")
+                if not h.check_for_duplicates(maintenanceTask.model_dump()):
+                    h.write_to_file(maintenanceTask.model_dump(), "maintenance.json")
 
 
-    def modifyTask():
+    def modify_task():
         taskID = h.reinput("int", "Enter the maintenance ID of the task you want to modify: ")
-        maintenanceData = h.readFile("maintenance.json")
+        maintenanceData = h.read_file("maintenance.json")
 
 
         for i in maintenanceData:
@@ -89,19 +89,19 @@ class Maintenance(BaseModel):
                 i["priority"] = priority        
                 i["cost"] = cost
 
-                h.writeToFile(maintenanceData, "maintenance.json", Isjson="yes")
+                h.write_to_file(maintenanceData, "maintenance.json", Isjson="yes")
                 print(f"Task with ID {taskID} has been modified.")
                 pass
 
-    def deleteTask():
+    def delete_task():
         taskID = h.reinput("int", "Enter the maintenance ID of the task you want to delete: ")
-        maintenanceData = h.readFile("maintenance.json")
+        maintenanceData = h.read_file("maintenance.json")
 
         for i in maintenanceData:
             if i["maintenanceId"] == taskID:
 
                 maintenanceData.remove(i)
-                h.writeToFile(maintenanceData, "maintenance.json", Isjson="no") #calls helper function to write data to file
+                h.write_to_file(maintenanceData, "maintenance.json", Isjson="no") #calls helper function to write data to file
                 print(f"Task with ID {taskID} has been deleted.")
                 h.resetIdCount()
                 return
@@ -109,9 +109,9 @@ class Maintenance(BaseModel):
         print(f"No task found with ID {taskID}.")
         
 
-    def displaytask():
+    def display_task():
         taskID = h.reinput("int", "Enter the maintenance ID of the task you want to display: ")
-        maintenanceData = h.readFile("maintenance.json")
+        maintenanceData = h.read_file("maintenance.json")
 
         for i in maintenanceData:
             if i["maintenanceId"] == taskID:
@@ -129,10 +129,10 @@ class Maintenance(BaseModel):
 
 
 def main():
-    Maintenance.automaticMaintenance(Maintenance)
+    Maintenance.automatic_maintenance(Maintenance)
     while True: #Todo: add menu to select between creating, modifying, deleting, or displaying maintenance tasks
-        h.writeToFile(Maintenance.create(Maintenance), "maintenance.json")
-        Maintenance.displaytask()
+        h.write_to_file(Maintenance.create_task(Maintenance), "maintenance.json")
+        Maintenance.display_task()
 
 if __name__ == "__main__":
     main()

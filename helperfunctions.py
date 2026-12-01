@@ -12,34 +12,34 @@ class HelperFunctions:
     nextid = 0 
 
     @staticmethod #Static methods don't inherit any data from the class, meaning they can be used by other functions in the same class without needing self.
-    def initialiseJSON(filename): #Creates an empty JSON file if one doesn't exist
+    def initialise_json(filename): #Creates an empty JSON file if one doesn't exist
         if not os.path.exists(filename) or os.path.getsize(filename) == 0:
             with open(filename, "w") as f:
                 json.dump([], f, indent=4)
 
     @staticmethod    
-    def writeToFile(data,filename,Isjson="yes"): #Handles writing data to files
-        if Isjson == "yes": #If the filewrite is to json
-            HelperFunctions.toJson(data,filename) 
+    def write_to_file(data,filename,is_json="yes"): #Handles writing data to files
+        if is_json == "yes": #If the filewrite is to json
+            HelperFunctions.to_json(data,filename) 
             #This function creates valid syntax for JSON from pydantic objects
 
-        if Isjson == "no":
+        if is_json == "no":
             with open(filename,"a+") as file:
 
                 jsondata = json.dumps(data, indent=4)
                 file.write(jsondata)
 
     @staticmethod
-    def toDict(data): 
+    def to_dict(data): 
             return json.loads(data)
 
     @staticmethod
-    def readFile(filename): # Open and reads a file then returns a dict of the data
+    def read_file(filename): # Open and reads a file then returns a dict of the data
         try:
             with open(filename,"r") as file: 
                 # Python automatically closes the file after its out of scope
                 data = file.read()
-                data = HelperFunctions.toDict(data)
+                data = HelperFunctions.to_dict(data)
             return data 
         except FileNotFoundError as fe:
             if filename == "maintenance.json":
@@ -51,8 +51,8 @@ class HelperFunctions:
     #JSON FILES
     #------------------------------------------------------------#
     @staticmethod
-    def toJson(data,filename): #Provides better and valid formatting when writing to JSON files
-        HelperFunctions.initialiseJSON(filename)
+    def to_json(data,filename): #Provides better and valid formatting when writing to JSON files
+        HelperFunctions.initialise_json(filename)
         
         with open(filename, "r+") as file:
             lines = file.read().strip()
@@ -83,8 +83,8 @@ class HelperFunctions:
         #------------------------------------------------------------#
 
     @staticmethod
-    def findNextID(filename):
-        machines = HelperFunctions.readFile(filename) 
+    def find_next_id(filename):
+        machines = HelperFunctions.read_file(filename) 
         global nextid #calls variable into scope
 
         if filename == "machines.json": # Different files need different parsing
@@ -115,18 +115,18 @@ class HelperFunctions:
         return nextid
 
     @staticmethod
-    def resetIdCount(): #If a file is deleted the count for the next id needs to restart
+    def reset_id_count(): #If a file is deleted the count for the next id needs to restart
         global nextid
         nextid = 0
 
 
-    def reinput(datatype,datainput, default=None, check=None):  #Re-prompts until input is valid
+    def reinput(data_type,data_input, default=None, check=None):  #Re-prompts until input is valid
         while True:
-            raw = input(datainput).strip() 
+            raw = input(data_input).strip() 
             if not raw: #Blank keeps the default if one was given 
                 if default is not None: return default
                 print("Input cannot be blank"); continue
-            value = HelperFunctions.validateinput(datatype, raw) #Prints its own error and returns None if invalid
+            value = HelperFunctions.validate_input(data_type, raw) #Prints its own error and returns None if invalid
             if value is None:
                 continue
             try:
@@ -136,30 +136,30 @@ class HelperFunctions:
 
 
     @staticmethod
-    def validateinput(datatype, datainput): #General validation function to keep main clean of excessive validation repitition
-        match datatype:
+    def validate_input(data_type, data_input): #General validation function to keep main clean of excessive validation repitition
+        match data_type:
             case "int":
-                try: return int(datainput)
+                try: return int(data_input)
                 except ValueError:
                     print("Invalid input. Please enter a valid integer.")
                     return None
             case "float":
-                try: return float(datainput)
+                try: return float(data_input)
                 except ValueError:
                     print("Invalid input. Please enter a valid float.")
                     return None
             case "str":
-                try: return str(datainput)
+                try: return str(data_input)
                 except ValueError:
                     print("Invalid input. Please enter a valid string.") 
                 return None
             case "dict":
-                try: return dict(datainput)
+                try: return dict(data_input)
                 except ValueError:
                     print("Invalid input. Please enter a valid dictionary.")
                     return None
             case "date":
-                try: return str(datetime.datetime.strptime(datainput, "%Y-%m-%d").date())
+                try: return str(datetime.datetime.strptime(data_input, "%Y-%m-%d").date())
                 except ValueError:
                     print("Invalid date. Please use YYYY-MM-DD.")
                     return None
@@ -170,7 +170,7 @@ class HelperFunctions:
 
 
     @staticmethod
-    def checkForDuplicates(newObject):
+    def check_for_duplicates(newObject):
         if hasattr(newObject, "model_dump"): #Checks If object is pydantic model
             comparisonObject = newObject.model_dump()
              #Converts to dict
@@ -188,7 +188,7 @@ class HelperFunctions:
             with open(seenLog,"r") as s:
                 seen = set((json.load(s)))
         else:
-            HelperFunctions.initialiseJSON(seenLog)
+            HelperFunctions.initialise_json(seenLog)
             seen = set() 
             #Sets have a unique membership lookup time complexity of O(1), as they use a hash table to compare hashes of elements.
             #This makes them efficient to check for duplicates, as we can quickly determine if an element is already in the set or not.
