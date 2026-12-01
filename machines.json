@@ -1,0 +1,189 @@
+[
+  {
+    "name": "machine-01",
+    "online": true,
+    "uptime": 12845.75,
+    "maintenanceAlerts": "Oil pressure is above the recommended threshold.",
+    "maintenanceLog": {
+      "engine": {
+        "last_service": "2026-10-28T09:30:00",
+        "next_service": "2027-01-28T09:30:00",
+        "id": 1
+      },
+      "filters": {
+        "last_replacement": "2026-09-15T14:00:00",
+        "next_replacement": "2027-03-15T14:00:00",
+        "id": 2
+      },
+      "inspection": {
+        "last_inspection": "2026-08-01T11:45:00",
+        "id": 3
+      }
+    }
+  },
+  {
+    "name": "machine-02",
+    "online": true,
+    "uptime": 8421.5,
+    "maintenanceAlerts": "",
+    "maintenanceLog": {
+      "engine": {
+        "last_service": "2026-10-12T08:15:00",
+        "next_service": "2027-01-12T08:15:00",
+        "id": 4
+      },
+      "filters": {
+        "last_replacement": "2026-07-20T10:00:00",
+        "next_replacement": "2027-01-20T10:00:00",
+        "id": 5
+      }
+    }
+  },
+  {
+    "name": "machine-03",
+    "online": false,
+    "uptime": 0.0,
+    "maintenanceAlerts": "",
+    "maintenanceLog": {
+      "engine": {
+        "last_service": "2026-09-05T16:20:00",
+        "next_service": "2026-12-05T16:20:00",
+        "id": 6
+      },
+      "inspection": {
+        "last_inspection": "2026-11-10T07:30:00",
+        "next_inspection": "2026-11-15T07:30:00",
+        "id": 7
+      }
+    }
+  },
+  {
+    "name": "machine-04",
+    "online": true,
+    "uptime": 45678.25,
+    "maintenanceAlerts": "Scheduled maintenance due within 7 days.",
+    "maintenanceLog": {
+      "engine": {
+        "last_service": "2026-08-30T12:00:00",
+        "next_service": "2026-11-30T12:00:00",
+        "id": 8
+      },
+      "cooling_system": {
+        "last_check": "2026-10-01T09:00:00",
+        "next_check": "2026-12-01T09:00:00",
+        "id": 9
+      }
+    }
+  },
+  {
+    "name": "machine-05",
+    "online": true,
+    "uptime": 2310.0,
+    "maintenanceAlerts": "",
+    "maintenanceLog": {
+      "engine": {
+        "last_service": "2026-11-01T06:45:00",
+        "next_service": "2027-02-01T06:45:00",
+        "id": 10
+      },
+      "filters": {
+        "last_replacement": "2026-10-15T13:30:00",
+        "next_replacement": "2027-04-15T13:30:00",
+        "id": 11
+      }
+    }
+  },
+  {
+    "name": "machine-06",
+    "online": false,
+    "uptime": 0.0,
+    "maintenanceAlerts": "Power supply fault detected; service technician required.",
+    "maintenanceLog": {
+      "electrical": {
+        "last_check": "2026-10-22T11:10:00",
+        "next_check": "2026-11-13T11:10:00",
+        "id": 12
+      },
+      "inspection": {
+        "last_inspection": "2026-05-18T15:00:00",
+        "id": 13
+      }
+    }
+  },
+  {
+    "name": "machine-07",
+    "online": true,
+    "uptime": 16789.9,
+    "maintenanceAlerts": "Vibration level approaching warning threshold.",
+    "maintenanceLog": {
+      "engine": {
+        "last_service": "2026-10-05T10:30:00",
+        "next_service": "2027-01-05T10:30:00",
+        "id": 14
+      },
+      "bearings": {
+        "last_check": "2026-09-25T08:00:00",
+        "next_check": "2026-11-25T08:00:00",
+        "id": 15
+      }
+    }
+  },
+  {
+    "name": "machine-08",
+    "online": true,
+    "uptime": 905.25,
+    "maintenanceAlerts": "",
+    "maintenanceLog": {
+      "engine": {
+        "last_service": "2026-11-06T07:00:00",
+        "next_service": "2027-02-06T07:00:00",
+        "id": 16
+      },
+      "inspection": {
+        "last_inspection": "2026-10-06T14:15:00",
+        "next_inspection": "2027-04-06T14:15:00",
+        "id": 17
+      }
+    }
+  },
+  {
+    "name": "machine-09",
+    "online": true,
+    "uptime": 31999.0,
+    "maintenanceAlerts": "Coolant level low; refill recommended.",
+    "maintenanceLog": {
+      "cooling_system": {
+        "last_service": "2026-09-18T09:45:00",
+        "next_service": "2026-12-18T09:45:00",
+        "id": 18
+      },
+      "filters": {
+        "last_replacement": "2026-08-18T12:00:00",
+        "next_replacement": "2027-02-18T12:00:00",
+        "id": 19
+      }
+    }
+  },
+  {
+    "name": "machine-10",
+    "online": true,
+    "uptime": 6720.0,
+    "maintenanceAlerts": "",
+    "maintenanceLog": {
+      "engine": {
+        "last_service": "2026-10-20T13:20:00",
+        "next_service": "2027-01-20T13:20:00",
+        "id": 20
+      },
+      "electrical": {
+        "last_check": "2026-10-20T14:00:00",
+        "next_check": "2027-04-20T14:00:00",
+        "id": 21
+      },
+      "inspection": {
+        "last_inspection": "2026-07-20T09:00:00",
+        "id": 22
+      }
+    }
+  }
+]
