@@ -60,7 +60,7 @@
   {
     "name": "machine-04",
     "online": true,
-    "uptime": 45678.25,
+    "uptime": 5678.25,
     "maintenanceAlerts": "Scheduled maintenance due within 7 days.",
     "maintenanceLog": {
       "engine": {
@@ -78,7 +78,7 @@
   {
     "name": "machine-05",
     "online": true,
-    "uptime": 2310.0,
+    "uptime": 122310.0,
     "maintenanceAlerts": "",
     "maintenanceLog": {
       "engine": {

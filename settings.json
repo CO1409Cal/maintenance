@@ -1,0 +1,26 @@
+{
+    "settings": {
+        "labour_rate": 45,
+        "uptime_threshold_seconds": 86400,
+        "last_ids_shown": 10,
+        "max_login_attempts": 3
+        },
+
+    "accounts": [
+        {
+            "username": "admin",
+            "role": "admin",
+            "password": "KernalAdmin"
+        },
+        {
+            "username": "user1",
+            "role": "user",
+            "password": "bWeU3"
+        },
+        {
+            "username": "user2",
+            "role": "user",
+            "password": "A9Y89"
+        }
+    ]
+}

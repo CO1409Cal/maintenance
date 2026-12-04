@@ -3,7 +3,6 @@ import json
 import os
 
 
-
 class HelperFunctions:
     #Helper functions
     #------------------------------------------------------------#
@@ -42,12 +41,18 @@ class HelperFunctions:
                 data = HelperFunctions.to_dict(data)
             return data 
         except FileNotFoundError as fe:
-            if filename == "maintenance.json":
+            if filename.endswith(".json"):
                 with open(filename,"w") as file:
                     file.write("[")
+            else:
+                print(f"File {filename} not found. Please check the file path and try again.")
             
 
-           
+    @staticmethod
+    def overwrite_file(data, filename): #Replaces the whole file, used when a task is deleted or modified
+        with open(filename, "w") as file: #"w" wipes the file first, unlike "a+" which adds to the end
+            json.dump(data, file, indent=4)
+
     #JSON FILES
     #------------------------------------------------------------#
     @staticmethod
@@ -78,10 +83,10 @@ class HelperFunctions:
 
     #------------------------------------------------------------#
     #Auto tasks
-    global downtimeRules
-    global costRules
+    global downtime_rules
+    global cost_rules
 
-    downtimeRules = { #Keyword found in the alert : hours of downtime. Dictionary order matters as the first match wins
+    downtime_rules = { #Key found in the alert : hours of downtime.
     "power supply": 4,
     "oil": 2,
     "vibration": 2,
@@ -89,7 +94,7 @@ class HelperFunctions:
     "coolant": 1
     }
 
-    costRules = { #Keyword found in the alert : estimated parts cost in pounds
+    cost_rules = { #Key found in the alert : estimated parts cost 
     "power supply": 150,
     "oil": 40,
     "vibration": 60,
@@ -104,7 +109,7 @@ class HelperFunctions:
         downtime = 1
 
 
-        for key, hours in downtimeRules.items():
+        for key, hours in downtime_rules.items():
             if key in alert:
                 downtime = hours
                 break
@@ -117,12 +122,13 @@ class HelperFunctions:
     @staticmethod
     def auto_cost(machine, downtime):
         alert = machine["maintenanceAlerts"].lower()
-        cost = 10
+        parts = 10
         labour_cost = downtime * 45
 
-        for key, part_price in costRules.items():
+        for key, part_price in cost_rules.items():
             if key in alert:
                 parts = part_price
+                break
                 
                 
         cost = parts + labour_cost
@@ -145,7 +151,7 @@ class HelperFunctions:
             
         #------------------------------------------------------------#            
         #Misc
-         #------------------------------------------------------------#
+        #------------------------------------------------------------#
 
 
     @staticmethod
@@ -177,8 +183,27 @@ class HelperFunctions:
         else:
             next_id += 1
             return next_id
-        next_id += 1 #todo: Implement binary search
+        next_id += 1 
         return next_id
+
+    def get_last_n_ids(filename, n):
+
+        data = HelperFunctions.read_file(filename)
+        last_n_ids = []
+
+        if filename == "machines.json":
+            for machines in data:
+
+                for log in machines:
+
+                    if (next_id - log["id"]) <=  n: #Checks if the result of the current id minus the id found in the log is less than n, essentailly the bigger log[id] is the more it takes away from next_id until its in that range
+                        last_n_ids.append(task["maintenance_id"])
+        elif filename == "maintenance.json":
+            for task in data:
+                if (next_id - task["maintenance_id"]) <= n:
+                    last_n_ids.append(task["maintenance_id"])  
+        return last_n_ids
+
 
     @staticmethod
     def reset_id_count(): #If a file is deleted the count for the next id needs to restart
@@ -186,49 +211,78 @@ class HelperFunctions:
         next_id = 0
 
 
-    def reinput(data_type,data_input, default=None, check=None):  #Re-prompts until input is valid
-        while True:
+    def get_machine_names():
+        machines = HelperFunctions.read_file("machines.json")
+        machine_names = [machine["name"] for machine in machines]
+        return machine_names
+
+    def one_of(*allowed): #Builds a check function for a fixed set of words
+        def check(value):
+            if value not in allowed:
+                raise ValueError(f"Value not allowed.") 
+            return value
+        return check
+
+    def reinput(data_type,data_input, default=None, check=None, limit=None):  #Re-prompts until input is valid
+        limit = limit if limit is not None else 3
+        while limit > 0:
             raw = input(data_input).strip() 
             if not raw: #Blank keeps the default if one was given 
+
                 if default is not None: return default
                 print("Input cannot be blank"); continue
-            value = HelperFunctions.validate_input(data_type, raw) #Prints its own error and returns None if invalid
+            
+            value = HelperFunctions.validate_input(data_type, raw)
+             #Prints its own error and returns None if invalid
             if value is None:
                 continue
+
             try:
                 return check(value) if check else value
             except ValueError as e: 
                 print(f"Invalid input: {e}")
+            limit -= 1
+            if limit <= 0:
+                print("Maximum attempts reached.")
+                input("Press Enter to exit the program.... ")
+                exit()
+                return None    
 
 
     @staticmethod
     def validate_input(data_type, data_input): #General validation function to keep main clean of excessive validation repitition
         match data_type:
+
             case "int":
                 try: return int(data_input)
                 except ValueError:
                     print("Invalid input. Please enter a valid integer.")
                     return None
+                
             case "float":
                 try: return float(data_input)
                 except ValueError:
                     print("Invalid input. Please enter a valid float.")
                     return None
+                
             case "str":
                 try: return str(data_input)
                 except ValueError:
                     print("Invalid input. Please enter a valid string.") 
                 return None
+            
             case "dict":
                 try: return dict(data_input)
                 except ValueError:
                     print("Invalid input. Please enter a valid dictionary.")
                     return None
+                
             case "date":
                 try: return str(datetime.datetime.strptime(data_input, "%Y-%m-%d").date())
                 except ValueError:
                     print("Invalid date. Please use YYYY-MM-DD.")
                     return None
+                
             case _:
                 print("Invalid type specified. Please use 'int', 'float', 'str', 'date' or 'dict'.")
                 return None
@@ -241,11 +295,11 @@ class HelperFunctions:
             comparisonObject = newObject.model_dump()
              #Converts to dict
         else:
-            comparisonObject = newObject 
+            comparisonObject = newObject.copy() 
             #else it stays the same as it was already a dict
 
-        comparisonObject.pop("mainentance_id", None)
-         #We don't want to compare the mainentance_id as it is unique and will always be different for each task.
+        comparisonObject.pop("maintenance_id", None)
+         #We don't want to compare the maintenance_id as it is unique and will always be different for each task.
         #If a task is the same but created on a different day, it won't be considered a duplicate. This stops the same task being created multiple times on the same day but
         #Still allows for reminders or reoccurring tasks to be created on different days without being considered duplicates.
 
@@ -269,3 +323,5 @@ class HelperFunctions:
 
         with open(seen_log, "w") as file:
             json.dump(list(seen), file, indent=4)
+        return False #This will validate the task
+        
